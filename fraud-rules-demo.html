@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraud Rules Engine — Demo</title>
+<style>
+:root{--brand:#5B3DF5;--brand-dark:#3F27C4;--brand-soft:#EEEAFE;--ink:#14121F;--muted:#6B6880;--line:#E7E4F0;--bg:#F7F6FC;--ok:#0F9D58;--okbg:#E7F6EE;--bad:#D23B32;--badbg:#FBEAE8;--warn:#9A6212;--warnbg:#FBF2E3;--shadow:0 10px 34px rgba(30,20,80,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 32px}
+header{border-bottom:3px solid var(--brand);padding-bottom:12px;margin-bottom:16px}
+h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:var(--muted);font-size:12.5px}
+.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 17px;box-shadow:var(--shadow);margin-bottom:16px;min-width:0}
+h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--brand-dark)}
+label{font-size:12px;color:var(--muted)}
+input,select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+input[type=number]{width:70px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--brand)}.btn.p{background:var(--brand);color:#fff;border-color:var(--brand)}
+.sig{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;font-size:12.5px}
+.result{border-radius:12px;padding:14px;margin-top:12px}
+.result b{font-size:19px}.release{background:var(--okbg);color:var(--ok)}.step{background:var(--warnbg);color:var(--warn)}.hold,.block{background:var(--badbg);color:var(--bad)}
+.result .why{color:var(--ink);font-size:12px;margin-top:4px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:10.5px;text-transform:uppercase;color:var(--muted)}
+tr.fired{background:var(--brand-soft)}tr.na{opacity:.4}
+.muted{color:var(--muted);font-size:11.5px}
+.prop{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:9px;font-size:12.5px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:20px;padding:2px 8px;margin-right:6px;background:var(--brand-soft);color:var(--brand-dark)}
+#log{max-height:190px;overflow:auto;font-size:12px;margin:0;padding-left:18px}
+#rbOut{font-size:12.5px;border-radius:10px;padding:10px 12px;background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Fraud Rules Engine</h1>
+<p>Score a payment, tune the rules, and see what an AI agent may and may not change. All data and thresholds are illustrative.</p>
+</header>
+
+<div class="grid">
+<div>
+  <div class="card">
+    <h2>1. Try a payment</h2>
+    <div class="row">
+      <label>Customer <select id="ctype"><option>Consumer</option><option>Business</option></select></label>
+      <label>Market <select id="market"></select></label>
+    </div>
+    <div class="muted" id="reg" style="margin-bottom:9px"></div>
+    <div class="row">
+      <button class="btn" data-s="normal">Normal</button>
+      <button class="btn" data-s="takeover">Account takeover</button>
+      <button class="btn" data-s="struct">Just under limit</button>
+      <button class="btn" data-s="sanction">Sanctions match</button>
+    </div>
+    <div class="sig" id="signals"></div>
+    <div class="result" id="result" aria-live="polite"></div>
+  </div>
+  <div class="card">
+    <h2>Audit log</h2>
+    <ol id="log" reversed></ol>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <h2>2. Rules — edit as an analyst</h2>
+    <div class="tw"><table><thead><tr><th>On</th><th>Rule</th><th>Threshold</th><th>Points</th></tr></thead><tbody id="rules"></tbody></table></div>
+    <p class="muted">Highlighted rules fired on the current payment. Under 40 releases, 40–69 asks for step-up, 70+ holds. In production, sensitive edits need a second approver.</p>
+  </div>
+  <div class="card">
+    <h2>3. AI agent — tiered autonomy</h2>
+    <div class="row"><label><input type="checkbox" id="agentOn" checked> Agent switched on</label></div>
+    <div id="props"></div>
+  </div>
+  <div class="card">
+    <h2>4. Rollback bounds — test a change</h2>
+    <div class="row"><label>Max extra holds/step-ups % <input type="number" id="bH" value="10"></label><label>Max fewer alerts % <input type="number" id="bA" value="10"></label></div>
+    <div class="row"><label>Fraud cases <input type="number" id="bF" value="1"></label><label>Min payments <input type="number" id="bN" value="500"></label></div>
+    <div class="row"><label><input type="checkbox" id="second"> Second approver confirms (needed to loosen bounds)</label><button class="btn" id="saveB">Save bounds</button></div>
+    <hr style="border:0;border-top:1px solid var(--line)">
+    <div class="row"><label>The change <select id="dir"><option value="loose">loosened a control</option><option value="tight">tightened a control</option></select></label></div>
+    <div class="row"><label>Extra holds % <input type="number" id="oH" value="4"></label><label>Fewer alerts % <input type="number" id="oA" value="14"></label></div>
+    <div class="row"><label>Fraud cases released <input type="number" id="oF" value="0"></label><label>Payments scored <input type="number" id="oN" value="800"></label></div>
+    <div id="rbOut" aria-live="polite"></div><p class="muted">Alert volumes are compared over at least 24 hours.</p>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const MARKETS={'United States':'FinCEN','Canada':'FINTRAC','Nigeria':'Central Bank of Nigeria','Kenya':'Central Bank of Kenya','Ghana':'Bank of Ghana'};
+// dir: +1 means a higher threshold is looser
+const RULES=[
+ {id:'R1',name:'Amount vs 90-day median',sig:'mult',unit:'×',t:5,pts:30,test:(v,t)=>v>t},
+ {id:'R2',name:'Payments in 1 hour',sig:'perHour',unit:'max',t:5,pts:25,who:'Consumer',test:(v,t)=>v>t},
+ {id:'R3',name:'New device and new recipient (24h)',sig:'newDev',pts:35,test:v=>v},
+ {id:'R4',name:'Corridor not used or declared',sig:'corridor',pts:20,test:v=>v},
+ {id:'R5',name:'Payments just under review limit (7d)',sig:'under',unit:'min',t:3,pts:70,test:(v,t)=>v>=t},
+ {id:'R6',name:'Unrelated senders to recipient (7d)',sig:'senders',unit:'min',t:5,pts:70,test:(v,t)=>v>=t},
+ {id:'R7',name:'Monthly volume vs declared',sig:'vol',unit:'×',t:2,pts:30,who:'Business',test:(v,t)=>v>t},
+ {id:'R8',name:'Customer in High tier',sig:'high',pts:15,test:v=>v}
+];
+RULES.forEach(r=>{r.on=true;r.approved=r.t});
+const SIGNALS=[['mult','Amount as multiple of usual','n'],['perHour','Payments in the last hour','n'],['newDev','New device and new recipient','b'],['corridor','Undeclared corridor','b'],['under','Payments just under limit (7 days)','n'],['senders','Unrelated senders to recipient','n'],['vol','Volume vs declared (business)','n'],['high','High risk tier','b'],['sanction','Confirmed sanctions match','b']];
+const BASE={mult:1,perHour:1,newDev:false,corridor:false,under:0,senders:1,vol:1,high:false,sanction:false};
+const SCEN={normal:{},takeover:{mult:6,newDev:true,corridor:true},struct:{under:3},sanction:{sanction:true}};
+let pay={...BASE};
+function log(msg){const li=document.createElement('li');li.textContent=new Date().toLocaleTimeString()+' — '+msg;$('log').prepend(li)}
+
+function drawSignals(){
+ $('signals').innerHTML=SIGNALS.map(([k,l,t])=>`<label for="s-${k}">${l}</label>`+(t==='b'?`<input type="checkbox" id="s-${k}" ${pay[k]?'checked':''}>`:`<input type="number" min="0" step="1" id="s-${k}" value="${pay[k]}">`)).join('');
+ SIGNALS.forEach(([k,,t])=>$('s-'+k).addEventListener('input',e=>{pay[k]=t==='b'?e.target.checked:+e.target.value;score()}));
+}
+function drawRules(){
+ $('rules').innerHTML=RULES.map((r,i)=>`<tr id="tr-${r.id}"><td><input type="checkbox" aria-label="${r.id} on" data-i="${i}" data-k="on" ${r.on?'checked':''}></td><td><b>${r.id}</b> ${r.name}${r.who?` <span class="muted">(${r.who})</span>`:''}</td><td>${r.t!==undefined?`<input type="number" step="0.1" min="0" aria-label="${r.id} threshold" data-i="${i}" data-k="t" value="${r.t}"> <span class="muted">${r.unit}</span>`:'—'}</td><td><input type="number" min="0" max="100" aria-label="${r.id} points" data-i="${i}" data-k="pts" value="${r.pts}"></td></tr>`).join('');
+ $('rules').querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{
+  const r=RULES[el.dataset.i],k=el.dataset.k,old=r[k];r[k]=k==='on'?el.checked:+el.value;
+  if(k==='t')r.approved=r.t;
+  log(`Analyst changed ${r.id} ${k==='t'?'threshold':k==='pts'?'points':'status'}: ${old} → ${r[k]}`);score();drawProps();
+ }));
+}
+function score(){
+ const type=$('ctype').value;let total=0,fired=[];
+ RULES.forEach(r=>{
+  const tr=$('tr-'+r.id),applies=!r.who||r.who===type,hit=applies&&r.on&&r.test(pay[r.sig],r.t);
+  tr.className=!applies?'na':hit?'fired':'';
+  if(hit){total+=r.pts;fired.push(`${r.id} +${r.pts}`)}
+ });
+ total=Math.min(100,total);
+ let cls,label;
+ if(pay.sanction){cls='block';label='Blocked — hard rule H1'}
+ else if(total>=70){cls='hold';label=`Score ${total} — hold for analyst`}
+ else if(total>=40){cls='step';label=`Score ${total} — step-up check`}
+ else{cls='release';label=`Score ${total} — release`}
+ $('result').className='result '+cls;
+ $('result').innerHTML=`<b>${label}</b><div class="why">${pay.sanction?'Neither the score nor the agent can override this.':fired.length?'Fired: '+fired.join(', '):'No rules fired.'}</div>`;
+}
+
+const PROPS=[
+ {tier:1,rule:'R1',to:4.6,text:'Tighten the amount multiple. Normal payments cluster well below it.'},
+ {tier:1,rule:'R7',to:2.2,text:'Loosen the volume ratio for seasonal business peaks.'},
+ {tier:2,rule:'R2',to:7,text:'Raise the hourly payment count. A change this large needs approval.'},
+ {tier:3,text:'Narrow sanctions matching to cut alerts. The agent is never allowed to change this.'}
+];
+function tierOf(p){ // measured against the last human-approved value
+ if(p.tier===3)return 3;
+ const r=RULES.find(x=>x.id===p.rule);
+ return Math.abs(p.to-r.approved)/r.approved<=0.1+1e-9?1:2;
+}
+function drawProps(){
+ const on=$('agentOn').checked;
+ $('props').innerHTML=PROPS.map((p,i)=>{
+  const t=tierOf(p),r=RULES.find(x=>x.id===p.rule);
+  const head=r?`${r.id}: ${r.t} → ${p.to}`:'Sanctions logic';
+  let act;
+  if(p.done)act=`<span class="muted">${p.done}</span>`;
+  else if(!on)act='<span class="muted">Agent is off. Current rules keep running.</span>';
+  else if(t===3)act='<span class="muted">Blocked: people only.</span>';
+  else if(t===1)act=`<button class="btn p" data-i="${i}" data-a="auto">Let agent apply</button>`;
+  else act=`<button class="btn p" data-i="${i}" data-a="approve">Approve</button> <button class="btn" data-i="${i}" data-a="reject">Reject</button>`;
+  return `<div class="prop"><span class="tag">Tier ${t} · ${['Automatic','Approval','Never'][t-1]}</span><b>${head}</b><div style="margin:4px 0 7px">${p.text}</div>${act}</div>`;
+ }).join('');
+ $('props').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  const p=PROPS[b.dataset.i],r=RULES.find(x=>x.id===p.rule),a=b.dataset.a,old=r.t;
+  if(a==='reject'){p.done='Rejected by compliance lead.';log(`Rejected agent proposal for ${r.id}`)}
+  else{r.t=p.to;if(a==='approve')r.approved=p.to;
+   p.done=a==='auto'?'Applied by agent. Rollback is available in the log.':'Approved and applied.';
+   log(`${a==='auto'?'Agent applied':'Approved:'} ${r.id} ${old} → ${p.to}`);
+   if(a==='auto')p.done+=` <button class="btn" data-i="${b.dataset.i}" data-a="undo" data-old="${old}">Roll back</button>`;}
+  if(a==='undo'){r.t=+b.dataset.old;p.done='Rolled back.';log(`Rolled back ${r.id} to ${r.t}`)}
+  drawRules();score();drawProps();
+ }));
+}
+// bounds
+let bounds={H:10,A:10,F:1,N:500};
+$('saveB').addEventListener('click',()=>{
+ const next={H:+$('bH').value,A:+$('bA').value,F:+$('bF').value,N:+$('bN').value};
+ const loosens=next.H>bounds.H||next.A>bounds.A||next.F>bounds.F||next.N>bounds.N;
+ if(loosens&&!$('second').checked){log('Bounds not saved: loosening needs a second approver');$('rbOut').textContent='Not saved. Loosening bounds needs a second approver.';return}
+ bounds=next;$('second').checked=false;log(`Compliance lead saved bounds: holds ${next.H}%, alerts ${next.A}%, fraud ${next.F}, min ${next.N}`);rollback();
+});
+function rollback(){
+ const H=+$('oH').value,A=+$('oA').value,F=+$('oF').value,N=+$('oN').value,why=[];
+ if(F>0&&F>=bounds.F)why.push(`${F} confirmed fraud case(s)`);
+ if(N>=bounds.N){if(H>bounds.H)why.push(`holds up ${H}%`);if(A>bounds.A)why.push(`alerts down ${A}%`)}
+ let out;
+ if(why.length)out=`<b>Breach: ${why.join(', ')}.</b> `+($('dir').value==='loose'?'The loosened control reverses automatically.':'Reversing would loosen a control, so a person decides first.');
+ else if(N<bounds.N)out=`<b>Keep watching.</b> Alert volumes are judged after ${bounds.N} payments.`;
+ else out='<b>Within bounds.</b> The change stays and monitoring continues.';
+ $('rbOut').innerHTML=out;
+}
+['dir','oH','oA','oF','oN'].forEach(i=>$(i).addEventListener('input',rollback));
+$('market').innerHTML=Object.keys(MARKETS).map(m=>`<option>${m}</option>`).join('');
+function reg(){$('reg').textContent='Regulator assumed: '+MARKETS[$('market').value]}
+$('market').addEventListener('change',reg);
+$('ctype').addEventListener('change',score);
+$('agentOn').addEventListener('change',()=>{log('Agent switched '+($('agentOn').checked?'on':'off'));drawProps()});
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{pay={...BASE,...SCEN[b.dataset.s]};drawSignals();score()}));
+reg();drawSignals();drawRules();score();drawProps();rollback();log('Demo loaded with approved rule set');
+</script>
+</body>
+</html>
