@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraud Rules Engine — Architecture</title>
+<style>
+:root{--brand:#5B3DF5;--ink:#14121F;--muted:#6B6880;--line:#E2DEEF}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f5;color:var(--ink);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.page{max-width:1180px;margin:0 auto;background:#fff;padding:26px 30px}
+header{border-bottom:3px solid var(--brand);padding-bottom:12px}
+h1{margin:0 0 3px;font-size:22px}.sub{margin:0;color:var(--muted);font-size:12.5px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px}
+.stage h2{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--brand);text-align:center;margin:0 0 8px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:9px;background:#f6f4fe}
+.box b{display:block;font-size:12px;margin-bottom:3px}.box span{font-size:10.5px;color:var(--muted);line-height:1.4;display:block}
+.loop{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.loop>div:first-child{background:var(--ink);color:#fff;padding:8px 14px;font-size:12px;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:13px}
+.steps .box{margin:0;background:#fafbff}
+@media(max-width:700px){.flow,.steps{grid-template-columns:1fr}}
+footer{margin-top:14px;font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="page">
+<header><h1>Fraud Rules Engine — System Architecture</h1><p class="sub">From onboarding and payment signals to a decision, with people controlling the rules and an AI agent tuning within limits.</p></header>
+<div class="flow">
+<div class="stage"><h2>1 · Inputs</h2>
+<div class="box"><b>Onboarding</b><span>KYC / KYB, declared profile, risk tier</span></div>
+<div class="box"><b>Screening providers</b><span>Sanctions, politically exposed persons, adverse media</span></div>
+<div class="box"><b>Payment events</b><span>Amount, corridor, recipient, device, location</span></div></div>
+<div class="stage"><h2>2 · Profiles</h2>
+<div class="box"><b>Customer baseline</b><span>Own history once established</span></div>
+<div class="box"><b>Peer baseline</b><span>Type, industry and corridor for new customers</span></div>
+<div class="box"><b>Exclusions</b><span>Confirmed or suspected fraud kept out of baselines</span></div></div>
+<div class="stage"><h2>3 · Decision engine</h2>
+<div class="box"><b>Hard rules</b><span>Act first and cannot be overridden by score</span></div>
+<div class="box"><b>Scoring rules</b><span>Points add to a 0–100 score</span></div>
+<div class="box"><b>Versioned rule store</b><span>Approved values, history, rollback</span></div></div>
+<div class="stage"><h2>4 · Outcomes</h2>
+<div class="box"><b>Release</b><span>Score under 40</span></div>
+<div class="box"><b>Step-up check</b><span>Score 40 to 69</span></div>
+<div class="box"><b>Hold for analyst</b><span>Score 70 or above</span></div>
+<div class="box"><b>Block</b><span>Hard-rule match</span></div></div>
+<div class="stage"><h2>5 · People</h2>
+<div class="box"><b>Case review</b><span>Fired rules, baseline, linked accounts</span></div>
+<div class="box"><b>Rule console</b><span>Edit, test, approve, release</span></div>
+<div class="box"><b>Audit trail</b><span>Who or what changed what, when and why</span></div></div>
+</div>
+<div class="loop"><div>AI agent loop — reviewed case outcomes feed rule tuning</div>
+<div class="steps">
+<div class="box"><b>1. Learn</b><span>Uses reviewed outcomes; unreviewed payments are unknown</span></div>
+<div class="box"><b>2. Propose and test</b><span>Back-test, then run silently in shadow mode</span></div>
+<div class="box"><b>3. Check tier</b><span>≤10% threshold change: automatic. Larger or structural: approval. Hard rules and limits: never</span></div>
+<div class="box"><b>4. Monitor</b><span>Compare with previous version by market and customer type</span></div>
+<div class="box"><b>5. Roll back</b><span>Loosened controls reverse automatically; reversing a tightened one needs a person</span></div>
+</div></div>
+<footer>Illustrative design. Markets assumed: United States, Canada, Nigeria, Kenya, Ghana. Broader AML monitoring is a future update.</footer>
+</div>
+</body>
+</html>
