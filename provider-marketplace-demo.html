@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provider marketplace demo</title>
+<meta name="claude:search" content="Clickable prototype of a payment provider marketplace. A provider lists services and API documentation and passes checks; a business finds a provider by corridor, shares its profile, signs, tests, prefunds and goes live. White app screens under a flat purple header band. All data is fictional.">
+<style>
+:root{--brand:#5B3DF5;--deep:#3F27C4;--soft:#EEEAFE;--ink:#14121F;--muted:#5F5C73;--line:#E2DEEE;--bg:#F7F6FC;--ok:#0B7A43;--oks:#E3F5EB;--bad:#B3261E;--bads:#FCEBEA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16px/1.55 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.in{max-width:1080px;margin:0 auto;padding-inline:20px}
+h1{font-size:clamp(27px,4vw,38px);line-height:1.1;letter-spacing:-.03em;margin:0;font-weight:800}
+h1:focus{outline:0}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 12px}
+.mut{color:var(--muted)}.sm{font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #9B87FF;outline-offset:2px}
+
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:10px}
+.name{font-weight:800;letter-spacing:-.02em;margin-right:auto}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px;color:var(--deep)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(30,20,80,.18)}
+.txt{border:0;background:none;color:var(--deep);font-weight:700;font-size:14px;padding:0 6px;min-height:44px}
+.txt:hover{text-decoration:underline}
+
+.band{background:var(--brand);color:#fff}
+.band .in{padding-block:14px 28px}
+.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin-bottom:18px}
+.tabs button{border:0;border-bottom:3px solid transparent;background:none;color:#fff;font-weight:700;font-size:15px;min-height:44px;padding:0}
+.tabs button[aria-current=page]{border-color:#fff}
+.tabs label{margin-left:auto;font-size:14px;display:flex;align-items:center;gap:8px}
+.band select{background:#fff;color:var(--ink);border:0}
+.band :focus-visible{outline-color:#fff}
+.lead{margin:8px 0 0;max-width:64ch}
+.gap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.band .gap label{color:#fff}.file{position:relative;display:inline-flex;align-items:center;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;margin:0}.file:focus-within{outline:3px solid #9B87FF}
+
+label{display:block;font-size:14px;font-weight:700}
+label.ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px;padding:9px 0}
+.ck input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--brand)}
+select,input:not([type=checkbox]),textarea{display:block;width:100%;min-height:44px;margin-top:5px;padding:8px 11px;border:1.5px solid #C9C3DD;border-radius:10px;background:#fff;font-size:16px;font-weight:500}
+textarea{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;min-height:230px}
+.tabs select{margin:0;width:auto}
+
+.line{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.line li{position:relative;padding-top:32px;padding-right:8px;font-size:14px;font-weight:700;line-height:1.3}
+.line li::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;background:rgba(255,255,255,.35)}
+.line li:last-child::before{display:none}
+.line li.done::before{background:#fff}
+.line i{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--brand);border:4px solid #fff}
+.line .done i{background:#fff}
+.line .now i{background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.35)}
+.line .todo i{border-color:#B9ABFF}
+.line span{display:block;font-weight:500;font-size:13px}
+
+main{padding-block:26px 40px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.card+.card{margin-top:16px}
+.side{padding:4px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{border:1.5px solid var(--brand);background:var(--brand);color:#fff;border-radius:11px;padding:0 18px;min-height:46px;font-weight:700;font-size:15px}
+.btn:hover{background:var(--deep)}
+.btn.g{background:#fff;color:var(--deep);border-color:#C9C3DD}
+.btn.file{color:#fff}.askmore{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:16px}.askmore label{flex:1 1 240px;max-width:420px}.askmore .days{flex:0 0 130px}.btn.g:hover{border-color:var(--brand)}
+.btn:disabled{opacity:.5;cursor:default}
+
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.bar label{display:flex;align-items:center;gap:8px}.bar select{width:auto;margin:0}
+.offer{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,.8fr)) auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:10px}
+.offer b.big{display:block;font-size:20px;letter-spacing:-.01em;line-height:1.2}
+.offer .k{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:7px;padding:2px 9px;background:var(--soft);color:var(--deep)}
+.tag.ok{background:var(--oks);color:var(--ok)}.tag.bad{background:var(--bads);color:var(--bad)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0}
+dt{color:var(--muted);font-size:14px}dd{margin:0;font-weight:600;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:6px 10px 6px 0}
+td{border-top:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:middle}
+td select{margin:0}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+pre{margin:10px 0 0;background:#1D1738;color:#F1EEFF;border-radius:12px;padding:16px;overflow-x:auto;overflow-wrap:normal;line-height:1.6}
+.tests{list-style:none;margin:12px 0 0;padding:0}
+.tests li{display:flex;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0}
+.tests .tag{flex:none;min-width:74px;text-align:center}
+.tests div{flex:1}
+.err{background:var(--bads);color:var(--bad);font-weight:600;border-radius:10px;padding:10px 14px;margin:14px 0 0}
+.good{background:var(--oks);color:var(--ok);font-weight:600;border-radius:10px;padding:10px 14px;margin:14px 0 0}
+.fund{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.foot{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-block:14px 24px}
+@media(max-width:760px){
+ .cols{grid-template-columns:minmax(0,1fr)}.gap{grid-template-columns:1fr 1fr}
+ .offer{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.offer>:first-child,.offer>:last-child{grid-column:1/-1}
+ .name{width:100%}.seg{order:2;width:100%}.seg button{flex:1}
+ .line li:not(.now){color:transparent}.line li{white-space:nowrap}.line li.end{direction:rtl}.line li.end i{right:auto}
+ .line li:not(.now) span{color:transparent}
+ .card{padding:18px}.tabs label{margin-left:0}
+ .stack tr:first-child{display:none}.stack tr{display:block;border-top:1px solid var(--line);padding:10px 0}.stack td{display:block;border:0;padding:3px 0}
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="name">Provider marketplace</div>
+  <button class="txt" id="resetBtn">Start over</button>
+  <div class="seg" role="group" aria-label="Choose a side">
+    <button id="roleB">Business side</button><button id="roleP">Provider side</button>
+  </div>
+</div></div>
+<div id="app"></div>
+<div class="in foot">Prototype with sample data. Every company, bank, fee and result here is fictional, no money moves, and providers are simulated. Working days are design targets, not measured results. What you enter is saved in this browser only.</div>
+<div id="say" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FROM={'United States':'USD','United Kingdom':'GBP','Canada':'CAD'};
+const TO={'Ghana':'GHS','Kenya':'KES','Nigeria':'NGN','Philippines':'PHP'};
+const RAIL={'Mobile money':['Mobile money network'],'Bank account':['Instant bank transfer','Batch bank transfer'],'Cash pickup':['Agent network']};
+const METHODS=Object.keys(RAIL),RAILS=Object.values(RAIL).flat(),SPEED=['Under 1 minute','Under 1 hour','Same day','Next day'];
+const BANK='Tolvane Bank';
+const svc=(from,to,method,rail,pct,flat,speed,limit)=>({from,to,method,rail,pct,flat,speed,limit});
+const US='United States',UK='United Kingdom',CA='Canada',MM='Mobile money',BA='Bank account',CP='Cash pickup';
+const SEED=[
+ {id:'oshenti',name:'Oshenti',about:'Mobile money and bank payouts in West Africa',rate:98.9,extras:'Name check before sending',path:'/v2/disburse',w:['QUEUED', 'DELIVERED', 'REJECTED', 'REVERSED'],f:['msisdn','value','ext_ref'],
+  services:[svc(US,'Ghana',MM,RAIL[MM][0],.9,.3,SPEED[0],10000),svc(UK,'Ghana',MM,RAIL[MM][0],1,.25,SPEED[0],8000),svc(US,'Nigeria',BA,RAIL[BA][0],.7,.5,SPEED[1],25000)]},
+ {id:'pindaro',name:'Pindaro Switch',about:'One connection to local switches in four countries',rate:97.6,extras:'Bulk payout files',path:'/payments/create',w:['01_PROCESSING', '00_SUCCESS', '99_FAILED', '21_REVERSED'],f:['beneficiary','amt','reference'],
+  services:[svc(US,'Ghana',MM,RAIL[MM][0],.6,.8,SPEED[1],5000),svc(US,'Kenya',MM,RAIL[MM][0],.8,.4,SPEED[0],6000),svc(UK,'Kenya',MM,RAIL[MM][0],.8,.35,SPEED[0],6000),svc(US,'Ghana',BA,RAIL[BA][1],.4,1,SPEED[3],50000)]},
+ {id:'bramwick',name:'Bramwick Transfer',about:'High-value bank payouts for businesses',rate:99.2,extras:'Same-day recall requests',path:'/orders',w:['accepted', 'settled', 'declined', 'reversed'],f:['creditor_account','instructed_amount','end_to_end_id'],
+  services:[svc(UK,'Nigeria',BA,RAIL[BA][0],.5,1.2,SPEED[1],100000),svc(US,'Ghana',BA,RAIL[BA][0],.5,1.5,SPEED[1],75000),svc(CA,'Philippines',BA,RAIL[BA][0],.6,1,SPEED[2],60000)]},
+ {id:'zelmora',name:'Zelmora',about:'Cash pickup and wallets through local agents',rate:96.8,extras:'Pickup code by text message',path:'/remit',w:['OPEN', 'PAID_OUT', 'FAILED', 'REVERSED'],f:['receiver','send_amount','client_id'],
+  services:[svc(US,'Philippines',CP,RAIL[CP][0],1.2,1,SPEED[1],3000),svc(US,'Ghana',CP,RAIL[CP][0],1.4,1,SPEED[1],2000),svc(US,'Philippines',MM,RAIL[MM][0],.9,.4,SPEED[0],4000)]}
+];
+SEED.forEach(p=>{p.map={payout:'POST '+p.path,status:'GET '+p.path+'/{id}',quote:'POST /quote',balance:'GET /balance',cancel:''};p.st=Object.fromEntries(p.w.map((w,i)=>[w,['pending','completed','failed','reversed'][i]]))});
+const DOCS=JSON.stringify({openapi:'3.0.0',info:{title:'Kuvara Pay API'},paths:{'/transfers':{post:{summary:'Create a transfer'}},'/transfers/{id}':{get:{summary:'Look up a transfer'}},'/transfers/{id}/void':{post:{summary:'Cancel a transfer'}},'/fx/quotes':{post:{summary:'Get a price'}},'/float':{get:{summary:'Available float'}}},components:{schemas:{Transfer:{properties:{status:{enum:['PENDING','PAID','FAILED','RETURNED']}}}}}},null,2);
+const ACTS=[['payout','Create a payout',1],['status','Check a payout',1],['quote','Get a quote',1],['balance','Check the balance',1],['cancel','Cancel a payout',0]];
+const STD=['pending','completed','failed','reversed'];
+const PAPERS=['Company registration','Payment licence','Anti-money-laundering policy','Ownership details','Latest financial statements'];
+const LS=['Company','Services','API docs','Checks','Review'],LT=['Same day','Same day','1 day','1 day','3 days'];
+const CS=['Share profile','Provider approval','Agreement','Sandbox test','Prefund','Go live'],CT=[1,5,3,1,1,1];
+const TESTS=['Create a payout','Read its status','Quote the listed fee','Report a failed payout','Block a duplicate request','Recover after a timeout'];
+const CHECKS=['Documentation can be read','Required actions are matched','A test payout completes','Every status is understood','A repeated request pays only once','Quote and balance can be read'];
+const blank=(id,x)=>({id,mine:true,name:'',base:'Ghana',email:'',about:'',extras:'None listed',services:[svc(US,'Ghana',MM,RAIL[MM][0],.8,.3,SPEED[0],5000)],docs:'',ops:null,map:{},st:{},step:0,checked:false,listed:false,res:[],...x});
+const fresh=()=>({v:2,biz:{name:'Fennick Remit',base:US,email:'ops@fennick.example',docs:['registration.pdf','payment-licence.pdf','aml-policy.pdf','ownership.pdf','financials.pdf'],extra:[]},role:'b',view:'find',f:{from:US,to:'Ghana',method:MM,rail:'',sort:'cost'},open:null,conn:null,conns:[],as:'own',gaps:[{from:CA,to:'Kenya',method:MM,who:'Two businesses'}],
+ owns:[blank('own',{name:'Kuvara Pay',email:'partners@kuvara.example',about:'Wallet payouts with instant confirmation',services:[svc(US,'Ghana',MM,RAIL[MM][0],.7,.2,SPEED[0],7500)],docs:DOCS})],run:-1,ran:0,err:''});
+const KEY='provider-marketplace-demo',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let S=fresh(),timer=0,last='';
+
+const prov=id=>S.owns.find(p=>p.id===id)||SEED.find(p=>p.id===id),own=()=>S.owns.find(p=>p.id===S.as)||S.owns[0],me=()=>esc(S.biz.name);
+const cost=s=>1000*s.pct/100+ +s.flat;
+const money=(n,c)=>new Intl.NumberFormat('en-US',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',maximumFractionDigits:n%1?2:0}).format(n);
+const cur=s=>FROM[s.from],fee=s=>`${s.pct}% + ${money(+s.flat,cur(s))}`,route=s=>`${esc(s.from)} to ${esc(s.to)}`;
+const opts=(a,v,any)=>(any?`<option value="">${any}</option>`:'')+a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+const btn=(a,t,c='',x='')=>`<button class="btn ${c}" id="b-${a.replace(/:/g,'-')}" data-a="${a}" ${x}>${t}</button>`;
+const err=()=>S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:'';
+const line=(names,subs,now)=>`<ol class="line">${names.map((n,i)=>`<li class="${i<now?'done':i===now?'now':'todo'}${i>=names.length-2?' end':''}" ${i===now?'aria-current="step"':''}><i></i>${n}<span>${subs[i]}</span></li>`).join('')}</ol>`;
+const dl=o=>`<dl>${o.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const testList=(names,done,running,bad={})=>`<ul class="tests">${names.map((n,i)=>{const s=i<done?(bad[i]?['bad','Failed']:['ok','Passed']):i===running?['','Running']:['','Waiting'];return `<li><span class="tag ${s[0]}">${s[1]}</span><div>${n}${i<done&&bad[i]?`<div class="sm" style="color:var(--bad)">${bad[i]}</div>`:''}</div></li>`}).join('')}</ul>`;
+
+/* ---------- documentation reader ---------- */
+function readDocs(){
+ const o=own();let d;
+ try{d=JSON.parse(o.docs)}catch(e){return 'This is not valid JSON. Paste an OpenAPI file in JSON format, or use the sample.'}
+ const ops=[];
+ for(const [p,ms] of Object.entries(d?.paths&&typeof d.paths==='object'?d.paths:{}))for(const m of ['get','post','put','patch','delete'])if(ms?.[m])ops.push({k:m.toUpperCase()+' '+p,w:(p+' '+(ms[m].summary||'')).toLowerCase(),m,p});
+ if(!ops.length)return 'No endpoints found. The file needs a "paths" section.';
+ let en=[];(function walk(x,n){if(!x||typeof x!=='object')return;if(/status/i.test(n)&&Array.isArray(x.enum))en=en.concat(x.enum);else for(const k in x)walk(x[k],k)})(d,'');
+ const used=new Set,pick=t=>{const h=ops.find(x=>!used.has(x.k)&&t(x));if(h)used.add(h.k);return h?h.k:''};
+ const m={};
+ m.cancel=pick(x=>/cancel|void/.test(x.w));m.quote=pick(x=>/quote|rate|price/.test(x.w));m.balance=pick(x=>/balance/.test(x.w));
+ m.payout=pick(x=>x.m==='post'&&/transfer|payout|payment|disburse|remit/.test(x.w));m.status=pick(x=>x.m==='get'&&/\{/.test(x.p)&&/transfer|payout|payment|disburse|remit|status/.test(x.w));
+ o.ops=ops.map(x=>x.k);o.map=m;o.st={};
+ for(const s of new Set(en.map(String)))o.st[s]=/pend|process|queue|creat/i.test(s)?'pending':/paid|success|complet|settled/i.test(s)?'completed':/fail|reject|declin/i.test(s)?'failed':/revers/i.test(s)?'reversed':'';
+ o.checked=false;S.ran=0;return '';
+}
+
+/* ---------- marketplace API, adapter and simulated provider ----------
+   api() takes a standard request, translates it with the provider's own mapping,
+   sends it to a simulated provider, and translates the answer back. */
+const FIELDS=p=>p.f||['to','amount','reference'];
+const kind=k=>{const w=k.toLowerCase();return /cancel|void/.test(w)?'cancel':/quote|rate|price|fx/.test(w)?'quote':/balance|float|wallet/.test(w)?'balance':/^post.*(transfer|payout|payment|disburse|remit|order)/.test(w)?'payout':/^get.*\{/.test(w)?'status':''};
+const word=(p,std)=>Object.keys(p.st).find(k=>p.st[k]===std)||std.toUpperCase();
+function provider(p,act,op,body,box){
+ const [to,amt,ref]=FIELDS(p),k=kind(op);
+ if(k&&k!==act)return {http:400,body:{error:'This endpoint does not support that request'}};
+ if(act==='quote')return {http:200,body:{fee:Math.round(body[amt]*box.s.pct+box.s.flat*100)/100}};
+ if(act==='balance')return {http:200,body:{available:box.bal??1000}};
+ if(act==='payout'){
+  let t=box.tx.find(x=>x.ref===body[ref]);
+  if(!t){if(body[amt]>box.s.limit)return {http:422,body:{error:'Amount is over the limit'}};
+   t={id:'tx_'+(1000+box.tx.length),ref:body[ref],to:body[to],amt:body[amt],end:/fail/i.test(body[to])?'failed':'completed'};box.tx.push(t);
+   if(/timeout/i.test(body[to]))return {http:504,body:{error:'No answer in time'}}}
+  return {http:200,body:{id:t.id,[ref]:t.ref,status:word(p,'pending')}}}
+ const t=box.tx.find(x=>x.id===body.id||x.ref===body.id);
+ return t?{http:200,body:{id:t.id,[ref]:t.ref,[amt]:t.amt,status:word(p,t.end)}}:{http:404,body:{error:'Not found'}};
+}
+function api(p,act,q,box){
+ const [to,amt,ref]=FIELDS(p),op=p.map[act],std={payout:'POST /v1/payouts',status:'GET /v1/payouts/'+(q.id||''),quote:'POST /v1/quotes',balance:'GET /v1/balance'}[act];
+ const sent=act==='payout'?{[to]:q.recipient,[amt]:q.amount,ccy:q.currency,[ref]:q.reference}:act==='quote'?{[amt]:q.amount,ccy:q.currency}:act==='status'?{id:q.id}:{};
+ const r=provider(p,act,op,sent,box),o=r.body,get=op.startsWith('GET');
+ const got=o.error?{error:o.error,code:r.http}:act==='quote'?{fee:o.fee,currency:q.currency}:act==='balance'?{available:o.available,currency:q.currency}:{id:o.id,reference:o[ref],status:p.st[o.status]||(Object.keys(p.st).length?'unknown':STD.find(x=>x.toUpperCase()===o.status))};
+ const show=(h,b)=>h+(b&&Object.keys(b).length?'\n'+JSON.stringify(b,null,2):'');
+ box.log={you:show(std,act==='status'?null:{provider:slug(p),...q}),them:show(get?op.replace(/\{[^}]*\}/,q.id||''):op,get?null:sent),raw:show('HTTP '+r.http,o),back:show('',got).trim()};
+ return got;
+}
+const slug=p=>p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+/* The six sandbox tests. Each returns '' when it passes, or the reason it failed. */
+const RUN=[
+ (p,s,b,q)=>{const r=api(p,'payout',q('test-1'),b);return r.id?'':r.error||'No payment id came back'},
+ (p,s,b,q)=>{const r=api(p,'status',{id:b.tx[0]?.id||'none'},b);return r.status==='completed'?'':r.error||`Expected completed, got ${r.status}`},
+ (p,s,b,q)=>{const r=api(p,'quote',{amount:100,currency:cur(s)},b),w=Math.round(100*s.pct+s.flat*100)/100;return r.fee===w?'':r.error||'The fee does not match the listing'},
+ (p,s,b,q)=>{const c=api(p,'payout',q('test-2','fail@example'),b),r=api(p,'status',{id:c.id||'none'},b);return r.status==='failed'?'':r.error||`Expected failed, got ${r.status}`},
+ (p,s,b,q)=>{const x=api(p,'payout',q('test-3'),b),y=api(p,'payout',q('test-3'),b);return x.id&&x.id===y.id?'':'The repeated request created a second payment'},
+ (p,s,b,q)=>{api(p,'payout',q('test-4','timeout@example'),b);const r=api(p,'status',{id:'test-4'},b);return r.id&&b.tx.filter(t=>t.ref==='test-4').length===1?'':r.error||'The payment could not be found again'}
+];
+const sandbox=s=>({s,tx:[]});
+const runOne=(i,p,s,b)=>{const why=RUN[i](p,s,b,(reference,recipient='+000 555 0100')=>({amount:Math.min(100,s.limit),currency:cur(s),recipient,reference}));return {why,log:b.log}};
+const CHK=[
+ o=>o.ops?.length?'':'No endpoints were read',
+ o=>ACTS.some(a=>a[2]&&!o.map[a[0]])?'A required action has no endpoint':'',
+ (o,s,b)=>runOne(0,o,s,b).why||runOne(1,o,s,b).why,
+ o=>{const m=Object.keys(o.st).filter(x=>!o.st[x]);return m.length?`We don’t recognise: ${m.join(', ')}`:''},
+ (o,s,b)=>runOne(4,o,s,b).why,
+ (o,s,b)=>{const r=api(o,'balance',{},b);return typeof r.available==='number'?runOne(2,o,s,b).why:r.error||'No balance came back'}
+];
+
+/* ---------- business side ---------- */
+function matches(){
+ const f=S.f,out=[];
+ for(const p of [...SEED,...S.owns.filter(p=>p.listed)])p.services.forEach((s,i)=>{if(s.from===f.from&&s.to===f.to&&(!f.method||s.method===f.method)&&(!f.rail||s.rail===f.rail))out.push({p,s,i})});
+ return out.sort((a,b)=>f.sort==='cost'?cost(a.s)-cost(b.s):f.sort==='speed'?SPEED.indexOf(a.s.speed)-SPEED.indexOf(b.s.speed):b.s.limit-a.s.limit);
+}
+const same=(a,b)=>['from','to','method','rail'].every(k=>a[k]===b[k]);
+const findConn=(pid,s)=>S.conns.findIndex(c=>c.pid===pid&&same(c.s,s));
+function vFind(){
+ const f=S.f,m=matches(),c=FROM[f.from],asked=S.gaps.some(g=>g.mine&&g.from===f.from&&g.to===f.to&&g.method===(f.method||'Any method'));
+ return [`<h1 tabindex="-1">Which corridor do you need covered?</h1>
+ <div class="gap"><label>From<select id="f-from" data-c="from">${opts(Object.keys(FROM),f.from)}</select></label><label>To<select id="f-to" data-c="to">${opts(Object.keys(TO),f.to)}</select></label><label>Payment method<select id="f-method" data-c="method">${opts(METHODS,f.method,'Any method')}</select></label><label>Rail<select id="f-rail" data-c="rail">${opts(f.method?RAIL[f.method]:RAILS,f.rail,'Any rail')}</select></label></div>`,
+ m.length?`<div class="bar"><h2>${m.length} ${m.length===1?'service covers':'services cover'} this</h2><label>Sort by<select id="f-sort" data-c="sort">${[['cost','Lowest fee'],['speed','Fastest'],['limit','Highest limit']].map(([v,t])=>`<option value="${v}"${f.sort===v?' selected':''}>${t}</option>`).join('')}</select></label></div>
+ ${m.map(({p,s,i})=>{const k=findConn(p.id,s);return `<div class="offer"><div><b class="big">${esc(p.name)}</b><div class="sm mut">${esc(p.about)}</div><div class="sm" style="margin-top:6px">${s.method}, ${s.rail.toLowerCase()}</div></div>
+ <div><b class="big">${money(cost(s),c)}</b><div class="k">fee on ${money(1000,c)}</div></div><div><b>${s.speed}</b><div class="k">delivery</div></div><div><b>${p.rate?p.rate+'%':'New'}</b><div class="k">${p.rate?'paid first time, last 30 days':'no live traffic yet'}</div></div>
+ ${k>=0?btn('conn:'+k,'Open connection','g'):btn(`open:${p.id}:${i}`,'View and connect')}</div>`}).join('')}`
+ :`<div class="card"><h2>No provider covers this yet</h2><p class="mut">Ask for it, and providers will see the request when they add services.</p>${asked?'<p class="good">Your request is now visible to providers.</p>':btn('gap','Ask providers to cover it')}</div>`];
+}
+function vOffer(){
+ const p=prov(S.open[0]),s=p.services[S.open[1]],c=cur(s);
+ return [`<h1 tabindex="-1">${esc(p.name)}</h1><p class="lead">${esc(p.about)}</p>`,
+ `<div class="cols"><div class="card"><h2>${route(s)}</h2>${dl([['Payment method',s.method],['Rail',s.rail],['Fee',fee(s)],['Delivery',s.speed],['Largest payment',money(s.limit,c)],['Optional extras',esc(p.extras)]])}
+ <div class="acts">${btn('start','Start connecting')}${btn('back','Back to results','g')}</div></div>
+ <div class="side"><h3>What stays the same</h3><p>You use the marketplace API for every provider. The platform maintains the connection to ${esc(p.name)}.</p><h3>Who you contract with</h3><p>You sign directly with ${esc(p.name)}. Your funds sit with ${BANK}, a sponsor bank, never with the platform.</p></div></div>`];
+}
+function vProfile(){
+ const z=S.biz;return [`<h1 tabindex="-1">Your business profile</h1><p class="lead">Fill this in once, then share it with each provider you choose.</p>`,
+ `<div class="cols"><div class="card"><h2>Company</h2><label>Business name<input id="z-name" data-z="name" value="${esc(z.name)}"></label><div class="row2" style="margin-top:14px"><label>Registered in<select id="z-base" data-z="base">${opts([...Object.keys(FROM),...Object.keys(TO)],z.base)}</select></label><label>Contact email<input id="z-email" type="email" data-z="email" value="${esc(z.email)}"></label></div>${err()}<div class="acts">${btn('saveProfile','Save profile')}</div></div>
+ <div class="card" style="margin:0"><h2>Documents</h2>${PAPERS.map((d,i)=>`<div class="bar" style="margin:0;border-top:1px solid var(--line);padding:8px 0"><div><b>${d}</b><div class="sm mut">${esc(z.docs[i]||'Missing')}</div></div><label class="txt file">Replace<input type="file" id="zf${i}" data-f="${i}" aria-label="Replace: ${d}"></label></div>`).join('')}${z.extra.length?`<h3 style="margin-top:16px">Added when a provider asked</h3>${z.extra.map(x=>`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(x.name)}</b><div class="sm mut">${esc(x.file)}</div></div>`).join('')}`:''}<p class="sm mut" style="margin:12px 0 0">Only the file name is kept. The file itself never leaves your computer.</p></div></div>`];
+}
+function vConns(){
+ return [`<h1 tabindex="-1">Your provider connections</h1>`,S.conns.length?S.conns.map((c,i)=>`<div class="offer" style="grid-template-columns:minmax(0,1fr) auto"><div><b class="big">${esc(prov(c.pid).name)}</b><div class="sm mut">${route(c.s)}, ${c.s.method.toLowerCase()}</div><div style="margin-top:8px"><span class="tag ${c.paused?'bad':c.stage>5?'ok':''}">${c.paused?'Payments paused':c.stage>5?'Live':'Next: '+CS[c.stage].toLowerCase()}</span>${due(c).length?' <span class="tag bad">Document requested</span>':''}</div></div>${btn('conn:'+i,'Open','g')}</div>`).join(''):`<div class="card"><h2>Nothing connected yet</h2><p class="mut">Find a provider for the corridor you need, then connect to it here.</p>${btn('go:find','Find a provider')}</div>`];
+}
+const example=c=>{const p=prov(c.pid),b=sandbox(c.s);return runOne(0,p,c.s,b).log};
+const DAY=864e5,late=m=>!m.file&&Date.now()>=m.due,when=m=>{const d=Math.ceil((m.due-Date.now())/DAY);return late(m)?'<span class="tag bad">Deadline passed</span>':`<span class="tag">Due in ${d} ${d===1?'day':'days'}</span>`};
+const due=c=>c.more.filter(m=>!m.file);
+const wanted=c=>{const n=esc(prov(c.pid).name);return (c.paused?`<p class="err" style="margin:0 0 16px">${n} has paused your payments because a document was late. ${due(c).length?'Send it to get them running again.':`You have sent everything, and ${n} now needs to accept it.`} Your balance is safe at ${BANK}.</p>${due(c).length?'':`<div class="acts" style="margin:0 0 16px">${btn('play','Review it as '+n)}</div>`}`:'')+due(c).map(m=>{const j=c.more.indexOf(m),have=S.biz.extra.find(x=>x.name.toLowerCase()===m.name.toLowerCase());
+ return `<div class="card" style="margin-bottom:16px;border-color:var(--brand)"><h2>${n} asked for another document</h2><p><b>${esc(m.name)}</b> ${when(m)}</p><p class="mut">${have?`You already have this on your profile as ${esc(have.file)}.`:'It will be added to your profile, so you can reuse it if another provider asks.'}${c.stage>5?c.paused?'':late(m)?` ${n} can now pause your payments.`:` Your payments keep running until the deadline. After that, ${n} can pause them.`:''}</p><div class="acts">${have?btn('reuse:'+j,'Share the one on file'):''}<label class="btn file">Choose file<input type="file" id="more${j}" data-x="${j}" aria-label="Choose file: ${esc(m.name)}"></label>${have?'':btn('sampleDoc:'+j,'Use a sample file','g')}</div></div>`}).join('')};
+function vConn(){
+ const c=S.conns[S.conn],p=prov(c.pid),n=esc(p.name),s=c.s,u=cur(s),i=c.stage;let b='';
+ const others=S.conns.filter(x=>x!==c&&x.stage>0).length;
+ if(i===0)b=`<div class="cols"><div class="card"><h2>${c.ask?`${n} asked for a newer document`:`Share your profile with ${n}`}</h2><p class="mut">${c.ask?`Choose a newer ${esc(c.ask.toLowerCase())} to update your profile and send it again.`:others?'This is the same profile you shared before, so there is nothing to upload again.':'You upload these once. Every provider you choose later gets the same profile.'}</p>
+ ${PAPERS.map((d,k)=>`<label class="ck"><input type="checkbox" id="d${k}" data-d="${k}" ${c.docs[k]?'checked':''}><span>${d} <span class="mut sm">${esc(S.biz.docs[k]||'missing')}</span>${c.ask===d?' <span class="tag bad">Newer version needed</span>':''}</span></label>`).join('')}${err()}
+ <div class="acts">${c.ask?`<label class="btn file">Choose newer file<input type="file" id="newer" data-f="${PAPERS.indexOf(c.ask)}"></label>${btn('newer','Use a sample file','g')}`:btn('share','Share profile')+btn('go:profile','Edit profile','g')}</div></div><div class="side"><h3>Providers can ask for more</h3><p>These five documents start the review. ${n} can ask for others now or after you go live.</p><h3>Only ${n} can see it</h3><p>Each provider sees your profile only after you share it with them.</p></div></div>`;
+ if(i===1)b=`<div class="cols"><div class="card"><h2>${due(c).length?`${n} is waiting for your document`:`${n} is reviewing your profile`}</h2><p>${due(c).length?'The review continues once you send it.':`A person at ${n} decides this. You can play that part: switch sides, review the request, ask for anything missing, and approve it.`}</p>${due(c).length?'':`<div class="acts">${btn('play','Review it as '+n)}</div>`}</div><div class="side"><h3>While you wait</h3><p>You can look at the sandbox request format now. It is the same for every provider.</p><pre>${esc(example(c).you)}</pre></div></div>`;
+ if(i===2)b=`<div class="cols"><div class="card"><h2>Sign your agreement with ${n}</h2>${dl([['Between',`${me()} and ${n}`],['Fee',fee(s)],['Largest payment',money(s.limit,u)],['Funding','Prefunded'],['Funds held by',BANK]])}
+ <label style="margin-top:18px">Type your full name to sign<input id="sig" data-i="sig" autocomplete="off" value="${esc(c.sig)}"></label>${err()}<div class="acts">${btn('sign','Sign agreement')}</div></div><div class="side"><h3>The platform is not a party</h3><p>Each business signs its own agreement with each provider. The marketplace fills in the listed terms so both sides start from the same text.</p></div></div>`;
+ if(i===3){const done=S.ran>=6,fails=c.res.filter(x=>x.why).length,k=Math.min(c.sel,c.res.length-1),L=k>=0&&S.ran>0?c.res[k].log:example(c);
+ b=`<div class="cols"><div class="card"><h2>${done?(fails?`${fails} of 6 tests failed`:'All six tests passed'):'Run the shared test suite'}</h2><p class="mut">Each test sends real requests through the marketplace API to a simulated ${n}. Choose a test to see what was exchanged.</p>${testList(TESTS.map((t,j)=>j<S.ran?`<button class="txt" id="sel${j}" data-a="sel:${j}" aria-pressed="${j===k}" style="padding:0;min-height:28px;text-align:left${j===k?';text-decoration:underline':''}">${t}</button>`:t),S.ran,S.run,Object.fromEntries(c.res.map((x,j)=>[j,esc(x.why)])))}
+ <div class="acts">${done&&!fails?btn('tested','Continue to funding'):btn('test',S.run>=0?'Running tests':done?'Run tests again':'Run tests','',S.run>=0?'disabled':'')}</div></div>
+ <div class="side"><h3>You send</h3><pre>${esc(L.you)}</pre><h3 style="margin-top:14px">${n} receives</h3><pre>${esc(L.them)}</pre>${S.ran?`<h3 style="margin-top:14px">${n} answers</h3><pre>${esc(L.raw)}</pre><h3 style="margin-top:14px">You get back</h3><pre>${esc(L.back)}</pre>`:''}</div></div>`}
+ if(i===4)b=`<div class="cols"><div class="card"><h2>Prefund your balance</h2><p class="mut">Payments go out only while your balance covers them.</p><label>Amount to fund, in ${u}<input id="amt" data-i="amt" type="number" inputmode="decimal" min="1000" step="100" value="${esc(c.amt)}"></label>
+ <div style="margin-top:16px">${dl([['Pay to',BANK],['Account name',`${me()} client funds`],['Reference','FNK-'+p.id.slice(0,3).toUpperCase()+'-001']])}</div>${err()}<div class="acts">${btn('fund','Simulate the bank transfer')}</div></div>
+ <div class="side"><h3>${BANK} holds the money</h3><p>The sponsor bank receives your funds and settles with ${n}. The platform only sees the balance.</p><h3>Postfunding comes later</h3><p>Once your business has established a profile over time, you can apply to pay after your payments go out.</p></div></div>`;
+ if(i===5)b=`<div class="cols"><div class="card"><h2>Ready to go live</h2>${testList([`${n} approved your profile`,`Agreement signed by ${esc(c.sig)}`,'All six sandbox tests passed',`${money(c.bal,u)} held at ${BANK}`],4,-1).replaceAll('Passed','Done')}
+ <label style="margin-top:12px">Daily limit to start with<select id="cap" data-k="cap">${[1000,2500,5000].map(v=>`<option value="${v}"${v===c.cap?' selected':''}>${money(v,u)}</option>`).join('')}</select></label><div class="acts">${btn('live','Go live with '+n)}</div></div><div class="side"><h3>Start small</h3><p>A daily limit contains any early problem. It can rise once real payments complete reliably.</p></div></div>`;
+ if(i>5){const spent=used(c);b=`<div class="cols"><div class="card"><h2>Send a payment</h2><div class="row2"><label>Recipient<input id="who" data-i="who" value="${esc(c.who)}"></label><label>Amount, in ${u}<input id="pamt" data-i="pamt" type="number" inputmode="decimal" min="1" value="${esc(c.pamt)}"></label></div><label style="margin-top:14px">What should the simulated provider do?<select id="end" data-k2="end"><option value="">Complete the payment</option><option value="fail"${c.end?' selected':''}>Fail the payment</option></select></label>${err()}<div class="acts">${btn('pay','Send payment','',c.paused?'disabled':'')}</div>
+ ${c.pay.length?`<h3 style="margin-top:22px">Payments</h3><table class="pays"><tr><th>Recipient</th><th>Amount</th><th>Fee</th><th>Status</th></tr>${c.pay.map(x=>`<tr><td>${esc(x.w)}</td><td>${money(x.n,u)}</td><td>${money(x.f,u)}</td><td><span class="tag ${x.ok?'ok':'bad'}">${x.ok?'Completed':'Failed, refunded'}</span></td></tr>`).join('')}</table>`:''}</div>
+ <div><div class="card"><div class="mut sm">Balance at ${BANK}</div><div class="fund">${money(c.bal,u)}</div><p class="sm mut" style="margin:8px 0 0">${money(c.cap-spent,u)} left of today’s ${money(c.cap,u)} limit</p><button class="txt" id="b-top" data-a="top" style="padding:0">Add ${money(1000,u)}</button></div><div class="side" style="margin-top:16px"><h3>Add a backup next</h3><p>Your integration, profile and test suite carry over. Only the approval, agreement and funding are new.</p>${btn('backup','Find a backup provider','g')}</div></div></div>`}
+ return [`<h1 tabindex="-1">${i>5?`You’re live with ${n}`:`Connecting to ${n}`}</h1><p class="lead">${route(s)}, ${s.method.toLowerCase()}. ${i>5?'The target from first request to first payment is':'Target to go live:'} ${CT.reduce((a,x)=>a+x)} working days.</p>${line(CS,CT.map(d=>d+(d>1?' days':' day')),i)}`,wanted(c)+b];
+}
+
+/* ---------- provider side ---------- */
+function vListing(){
+ const p=prov(S.as),n=esc(p.name);
+ if(!p.mine||p.listed)return [`<h1 tabindex="-1">${n} is listed</h1><p class="lead">Businesses can find these services and ask to connect.</p>`,
+ `<div class="card"><h2>Listed services</h2><table class="stack"><tr><th>Corridor</th><th>Method</th><th>Fee</th><th>Delivery</th><th>Largest payment</th></tr>${p.services.map(s=>`<tr><td><b>${route(s)}</b></td><td>${s.method}</td><td>${fee(s)}</td><td>${s.speed}</td><td>${money(s.limit,cur(s))}</td></tr>`).join('')}</table>
+ <div class="acts">${btn('see','See it as a business')}${p.mine?btn('edit','Edit listing','g'):''}</div>${p.mine?'<p class="sm mut" style="margin:14px 0 0">Editing takes the listing out of the catalogue until it is reviewed again.</p>':''}</div>`];
+ const k=p.step;let b='';
+ if(k===0)b=`<div class="cols"><div class="card"><h2>Tell businesses who you are</h2><div class="row2"><label>Company name<input id="o-name" data-o="name" value="${esc(p.name)}"></label><label>Licensed in<select id="o-base" data-o="base">${opts([...Object.keys(TO),...Object.keys(FROM)],p.base)}</select></label></div><label style="margin-top:14px">What you do, in one line<input id="o-about" data-o="about" maxlength="80" value="${esc(p.about)}"></label><label style="margin-top:14px">Contact email<input id="o-email" data-o="email" type="email" value="${esc(p.email)}"></label>${err()}<div class="acts">${btn('step:1','Continue to services')}</div></div><div class="side"><h3>What happens next</h3><p>You list your services, add your API documentation, and pass automatic checks. A person then vets your company before the listing goes public.</p></div></div>`;
+ if(k===1)b=`<div class="card"><h2>What can you deliver?</h2><p class="mut">Add one service for each corridor and method.</p>${p.services.map((s,i)=>{const F=(l,key,h)=>`<label>${l}${h.replace('<select',`<select id="s${i}${key}" data-s="${i}:${key}"`).replace('<input',`<input id="s${i}${key}" data-s="${i}:${key}" value="${esc(s[key])}"`)}</label>`;
+ return `<div style="border-top:1px solid var(--line);padding:16px 0"><div class="bar"><h3>${route(s)}</h3>${p.services.length>1?`<button class="txt" id="rm${i}" data-a="rm:${i}">Remove</button>`:''}</div><div class="gap" style="margin:0">${F('From','from',`<select>${opts(Object.keys(FROM),s.from)}</select>`)}${F('To','to',`<select>${opts(Object.keys(TO),s.to)}</select>`)}${F('Method','method',`<select>${opts(METHODS,s.method)}</select>`)}${F('Rail','rail',`<select>${opts(RAIL[s.method],s.rail)}</select>`)}${F('Fee, %','pct','<input type="number" min="0" step="0.1">')}${F('Flat fee, '+cur(s),'flat','<input type="number" min="0" step="0.05">')}${F('Delivery','speed',`<select>${opts(SPEED,s.speed)}</select>`)}${F('Largest payment, '+cur(s),'limit','<input type="number" min="1" step="100">')}</div></div>`}).join('')}
+ ${btn('add','Add another service','g')}<h3 style="margin-top:22px">Businesses are asking for</h3>${S.gaps.map((g,i)=>`<div class="bar" style="margin:0"><span>${route(g)}, ${g.method.toLowerCase()} <span class="mut sm">(${esc(g.who)})</span></span><button class="txt" id="cv${i}" data-a="cover:${i}">Add this service</button></div>`).join('')}
+ ${err()}<div class="acts">${btn('step:2','Continue to API docs')}${btn('step:0','Back','g')}</div></div>`;
+ if(k===2)b=!p.ops?`<div class="cols"><div class="card"><h2>Add your API documentation</h2><label>OpenAPI file, in JSON<textarea id="docs" data-o="docs" spellcheck="false">${esc(p.docs)}</textarea></label>${err()}<div class="acts">${btn('read','Match to the standard API')}${btn('sample','Use the sample','g')}${btn('step:1','Back','g')}</div></div><div class="side"><h3>You keep your API as it is</h3><p>The marketplace reads your endpoints and matches them to its standard actions. The platform team then builds and maintains the adapter.</p><p>This sample is ready to use. You can also paste your own file: it is read in your browser and not sent anywhere.</p></div></div>`
+ :`<div class="cols"><div class="card"><h2>${ACTS.filter(a=>p.map[a[0]]).length} of ${ACTS.length} actions matched</h2><p class="mut">Check each match, and choose an endpoint where one is missing.</p><table><tr><th>Standard action</th><th>Your endpoint</th></tr>${ACTS.map(([key,t,r])=>`<tr><td><b>${t}</b>${!p.map[key]?`<div class="sm" style="color:${r?'var(--bad)':'var(--muted)'}">${r?'Needs a match':'Optional'}</div>`:''}</td><td><select id="m-${key}" data-m="${key}" aria-label="Endpoint for: ${t}">${opts(p.ops,p.map[key],'Not matched')}</select></td></tr>`).join('')}</table>${err()}<div class="acts">${btn('step:3','Continue to checks')}${btn('reread','Change the file','g')}</div></div><div class="side"><h3>One standard, five actions</h3><p>Businesses call these same actions for every provider. Anything else you offer can be listed as an optional extra.</p></div></div>`;
+ if(k===3){const bad=Object.fromEntries(p.res.map((x,j)=>[j,esc(x)])),fails=p.res.filter(Boolean).length,miss=Object.values(p.st).some(x=>!x),fin=S.ran>=6;
+ b=`<div class="cols"><div class="card"><h2>${fin?(fails?`${fails} of 6 checks failed`:'All checks passed'):'Check the connection in the sandbox'}</h2>${testList(CHECKS,S.ran,S.run,bad)}
+ ${fin&&p.res[3]?`<div class="row2" style="margin-top:14px">${Object.keys(p.st).map((x,i)=>`<label>${esc(x)} means<select id="st${i}" data-st="${esc(x)}">${opts(STD,p.st[x],'Choose a status')}</select></label>`).join('')}</div>`:''}
+ <div class="acts">${p.checked?btn('step:4','Submit for review'):btn('check',S.run>=0?'Running checks':fin?'Run checks again':'Run checks','',S.run>=0||(fin&&miss)?'disabled':'')}${btn('step:2','Back','g',S.run>=0?'disabled':'')}</div></div><div class="side"><h3>Why these checks</h3><p>A business should be able to trust that every listed provider behaves the same way when a payment fails, repeats or is returned.</p></div></div>`}
+ if(k===4)b=`<div class="cols"><div class="card"><h2>With the marketplace team</h2><p>A person checks ${n}’s licence, ownership and terms before the listing goes public. For this demo, you can make that decision yourself.</p>${dl([['Licensed in',esc(p.base)],['Services',p.services.length],['Automatic checks','6 of 6 passed']])}<div class="acts">${btn('approveList','Approve the listing')}${btn('step:0','Send back for changes','g')}</div></div><div class="side"><h3>Not everything is self-serve</h3><p>Listing, matching and testing run without staff. Vetting a company still needs judgement.</p></div></div>`;
+ return [`<h1 tabindex="-1">List ${n||'your company'} on the marketplace</h1>${line(LS,LT,k)}`,b];
+}
+function vReqs(){
+ const n=esc(prov(S.as).name),r=S.conns.map((c,i)=>({c,i})).filter(x=>x.c.pid===S.as&&(x.c.stage>0||x.c.ask));
+ return [`<h1 tabindex="-1">Requests to connect to ${n}</h1>`,r.length?r.map(({c,i})=>`<div class="card"><div class="bar"><h2>${me()}</h2><span class="tag ${c.paused?'bad':c.stage>1?'ok':''}">${c.paused?'Payments paused':c.stage>5?'Live':c.stage>1?'Approved':c.ask||due(c).length?'Waiting for a document':'Needs your decision'}</span></div>${dl([['Wants',`${route(c.s)}, ${c.s.method.toLowerCase()}`],['Shared with you',PAPERS.map(d=>d+(c.updated===d?' (newer version)':'')).concat(c.more.filter(m=>m.file).map(m=>esc(m.name)+' (additional)')).join(', ')]])}
+ ${due(c).map(m=>`<div class="bar" style="margin:14px 0 0"><span>Waiting for: <b>${esc(m.name)}</b> ${when(m)}</span><span>${late(m)?'':`<button class="txt" id="skip${i}-${c.more.indexOf(m)}" data-a="skip:${i}:${c.more.indexOf(m)}">Demo: skip to deadline</button>`}<button class="txt" data-a="drop:${i}:${c.more.indexOf(m)}">Withdraw request</button></span></div>`).join('')}
+ ${c.paused?`<p class="err">You paused this business’s payments.${due(c).length?'':' It has now sent every document you asked for.'}</p><div class="acts">${btn('resume:'+i,due(c).length?'Resume and allow 7 more days':'Accept and resume payments',due(c).length?'g':'')}</div>`
+ :c.stage>5&&due(c).some(late)?`<p style="margin:14px 0 0">The deadline has passed. Payments are still running until you decide.</p><div class="acts">${btn('pause:'+i,'Pause payments')}</div>`:''}
+ ${c.stage>0?`<div class="askmore"><label>Ask for an additional document<input id="nm${i}" data-n="${i}" list="ideas" maxlength="60" placeholder="For example, proof of address" value="${esc(c.draft||'')}"></label><label class="days">Deadline<select id="dl${i}" data-dl="${i}">${[3,7,14,30].map(v=>`<option value="${v}"${v===(c.days||7)?' selected':''}>${v} days</option>`).join('')}</select></label>${btn('more:'+i,'Send request','g')}</div>${S.errAt===i?err():''}`:''}
+ ${c.stage===1?`<label style="margin-top:16px;max-width:420px">If one of the five is out of date<select id="need" data-need>${opts(PAPERS,S.need||PAPERS[2])}</select></label><div class="acts">${btn('ok:'+i,'Approve '+me(),'',due(c).length?'disabled':'')}${btn('ask:'+i,'Ask for a newer version','g')}</div>`:`<div class="acts">${btn('toconn:'+i,`Continue as ${me()}`)}</div>`}${c.stage===1&&due(c).length?`<div class="acts">${btn('toconn:'+i,`Continue as ${me()}`)}</div>`:''}</div>`).join('')+`<datalist id="ideas">${['Proof of address','Source of funds statement','Board resolution','Expected monthly volumes','Regulator reference letter'].map(x=>`<option>${x}</option>`).join('')}</datalist>`:`<div class="card"><h2>No requests yet</h2><p class="mut">When a business shares its profile with ${n}, you review it here.</p>${own().id===S.as&&!own().listed?btn('go:listing','Finish your listing'):btn('see','Find it as a business')}</div>`];
+}
+
+/* ---------- shell ---------- */
+function draw(){
+ const V={find:vFind,offer:vOffer,conns:vConns,profile:vProfile,conn:vConn,listing:vListing,reqs:vReqs},b=S.role==='b';
+ const [head,body]=V[S.view]();
+ const wait=S.conns.filter(c=>c.pid===S.as&&c.stage===1).length,tab=(v,t,on)=>`<button id="t-${v}" data-a="go:${v}" ${on?'aria-current="page"':''}>${t}</button>`;
+ const tabs=b?tab('find','Find a provider',/find|offer/.test(S.view))+tab('conns',`Connections${S.conns.length?` (${S.conns.length})`:''}`,/conn/.test(S.view))+tab('profile','Business profile',S.view==='profile')+`<label>Signed in as ${me()}</label>`
+ :tab('listing','Listing',S.view==='listing')+tab('reqs',`Requests${wait?` (${wait})`:''}`,S.view==='reqs')+`<label>Signed in as <select id="as" data-as>${[...S.owns,...SEED].map(p=>`<option value="${p.id}"${p.id===S.as?' selected':''}>${esc(p.name||'New company')}</option>`).join('')}</select></label><button id="newco" data-a="newco">List another company</button>`;
+ const id=document.activeElement?.id;
+ $('app').innerHTML=`<div class="band"><div class="in"><nav class="tabs">${tabs}</nav>${head}</div></div><main class="in">${body}</main>`;
+ $('roleB').setAttribute('aria-pressed',b);$('roleP').setAttribute('aria-pressed',!b);
+ const key=[S.role,S.view,S.as,S.open,S.conn,S.view==='conn'?S.conns[S.conn].stage:'',S.view==='listing'?own().step+(own().ops?'m':'')+own().listed:''].join();
+ if(last&&key!==last){const h=document.querySelector('h1');h.focus({preventScroll:true});scrollTo(0,0)}
+ else if(id&&$(id))$(id).focus({preventScroll:true});
+ last=key;save();
+}
+const stop=()=>{clearTimeout(timer);S.run=-1};
+function go(role,view){if(S.run>=0)S.ran=0;stop();S.err='';S.role=role;S.view=view;if(view==='conn'||view==='listing')S.ran=view==='listing'?(own().checked?6:0):S.conns[S.conn].stage===3&&S.conns[S.conn].res.length===6?6:0}
+function runTests(n,each,end){S.ran=0;S.run=0;const t=()=>{each(S.ran);S.ran++;S.run=S.ran<n?S.ran:-1;if(S.ran>=n)end();draw();if(S.ran<n)timer=setTimeout(t,380)};timer=setTimeout(t,380)}
+const today=()=>new Date().toDateString(),used=c=>c.pay.filter(x=>x.ok&&x.day===today()).reduce((a,x)=>a+x.n,0);
+const say=t=>{$('say').textContent=t};
+const C=()=>S.conns[S.conn];
+const give=(j,file)=>{const m=C().more[j],x=S.biz.extra.find(e=>e.name.toLowerCase()===m.name.toLowerCase());m.file=file;if(x)x.file=file;else S.biz.extra.push({name:m.name,file});say('Document shared')};
+const A={
+ go:v=>go(S.role,v),open:(p,i)=>{S.open=[p,+i];go('b','offer')},back:()=>go('b','find'),conn:i=>{S.conn=+i;go('b','conn')},toconn:i=>{S.conn=+i;go('b','conn')},
+ gap:()=>{S.gaps.push({from:S.f.from,to:S.f.to,method:S.f.method||'Any method',who:S.biz.name,mine:true})},
+ start:()=>{const s=prov(S.open[0]).services[S.open[1]];S.conns.push({pid:S.open[0],s:{...s},stage:0,docs:PAPERS.map(()=>true),ask:'',more:[],updated:'',sig:'',amt:5000,bal:0,cap:2500,pay:[],who:'Test recipient',pamt:250,end:'',res:[],sel:0});S.conn=S.conns.length-1;go('b','conn')},
+ share:()=>{if(S.biz.docs.some(d=>!d))S.err='Your profile is missing a document. Add it under Edit profile.';else if(C().docs.every(Boolean))C().stage=1;else S.err='This provider needs all five documents. Tick the missing ones to share them.'},
+ newer:name=>{const c=C();S.biz.docs[PAPERS.indexOf(c.ask)]=name||'updated-'+c.ask.toLowerCase().replace(/[^a-z]+/g,'-')+'.pdf';c.updated=c.ask;c.ask='';c.docs=PAPERS.map(()=>true);c.stage=1},
+ saveProfile:()=>{const z=S.biz;if(!(z.name.trim()&&/.+@.+\..+/.test(z.email)))S.err='Enter a business name and a valid email.';else{z.name=z.name.trim();S.conn!==null&&C().stage===0?go('b','conn'):go('b','find')}},
+ play:()=>{S.as=C().pid;go('p','reqs')},
+ ok:i=>{S.conns[i].stage=2;say('Approved')},ask:i=>{S.conns[i].ask=S.need||PAPERS[2];S.conns[i].stage=0},
+ more:i=>{const c=S.conns[i],t=(c.draft||'').trim();S.errAt=+i;if(t.length<3)S.err='Name the document you need.';else if([...PAPERS,...c.more.map(m=>m.name)].some(x=>x.toLowerCase()===t.toLowerCase()))S.err='You have already asked for this document.';else{c.more.push({name:t,file:'',due:Date.now()+(c.days||7)*DAY});c.draft='';say('Request sent')}},
+ skip:(i,j)=>{S.conns[i].more[j].due=Date.now();say('Deadline passed')},pause:i=>{S.conns[i].paused=true;say('Payments paused')},resume:i=>{S.conns[i].paused=false;S.conns[i].more.filter(late).forEach(m=>m.due=Date.now()+7*DAY);say('Payments resumed')},
+ drop:(i,j)=>{S.conns[i].more.splice(j,1)},reuse:j=>{const m=C().more[j];m.file=S.biz.extra.find(x=>x.name.toLowerCase()===m.name.toLowerCase()).file;say('Document shared')},
+ sampleDoc:j=>give(j,C().more[j].name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.pdf'),
+ sign:()=>{const c=C();c.sig=c.sig.trim();if(c.sig.length<3)S.err='Type your full name to sign.';else{c.stage=3;S.ran=0;c.res=[]}},
+ sel:i=>{C().sel=+i},test:()=>{const c=C(),p=prov(c.pid),b=sandbox(c.s);c.res=[];c.sel=0;runTests(6,i=>{c.res.push(runOne(i,p,c.s,b));c.sel=i},()=>say(c.res.some(x=>x.why)?'Some tests failed':'All tests passed'))},tested:()=>{C().stage=4},
+ fund:()=>{const c=C(),n=+c.amt;if(!(n>=1000&&n<=1e6))S.err='Enter an amount from 1,000 to 1,000,000.';else{c.bal=n;c.stage=5}},
+ live:()=>{C().stage=6},top:()=>{C().bal+=1000},
+ pay:()=>{if(C().paused)return;const c=C(),p=prov(c.pid),n=Math.round(c.pamt*100)/100,left=c.cap-used(c),u=cur(c.s),box={s:c.s,tx:[],bal:c.bal};
+  if(!c.who.trim())S.err='Enter a recipient.';else if(!(n>0))S.err='Enter an amount above zero.';else if(n>c.s.limit)S.err=`This provider’s largest payment is ${money(c.s.limit,u)}.`;else if(n>left)S.err=`This is over today’s limit. You have ${money(left,u)} left.`;
+  else{const f=api(p,'quote',{amount:n,currency:u},box).fee;
+   if(!(n+f<=c.bal))S.err=`Your balance does not cover this payment and its ${money(f,u)} fee. Add funds first.`;
+   else{const r=api(p,'payout',{amount:n,currency:u,recipient:c.end?'fail@example':c.who.trim(),reference:'live-'+(c.pay.length+1)},box),ok=api(p,'status',{id:r.id},box).status==='completed';
+    if(ok)c.bal=Math.round((c.bal-n-f)*100)/100;c.pay.unshift({w:c.who.trim(),n,f:ok?f:0,ok,day:today()});say(ok?'Payment completed':'Payment failed and was refunded')}}},
+ backup:()=>{const s=C().s;S.f={from:s.from,to:s.to,method:s.method,rail:'',sort:'cost'};go('b','find')},
+ step:k=>{const o=own();k=+k;stop();
+  if(k>o.step){
+   if(k===1&&!(o.name.trim()&&o.about.trim()&&/.+@.+\..+/.test(o.email))){S.err='Fill in your company name, a one-line description and a valid email.';return}
+   if(k===1&&[...SEED,...S.owns].some(p=>p!==o&&p.name.toLowerCase()===o.name.trim().toLowerCase())){S.err='A provider with this name is already listed.';return}
+   if(k===2){if(o.services.some(s=>s.pct===''||s.flat===''||!(+s.pct>=0&&+s.flat>=0&&+s.limit>0))){S.err='Each service needs a fee and a largest payment above zero.';return}
+    if(o.services.some((s,i)=>o.services.findIndex(t=>same(s,t))<i)){S.err='Two services are the same. Change or remove one.';return}
+    o.services.forEach(s=>{s.pct=+s.pct;s.flat=+s.flat;s.limit=+s.limit})}
+   if(k===3){const m=ACTS.filter(a=>a[2]&&!o.map[a[0]]);if(m.length){S.err=`Choose an endpoint for: ${m.map(a=>a[1].toLowerCase()).join(', ')}.`;return}
+    const v=Object.values(o.map).filter(Boolean);if(new Set(v).size<v.length){S.err='The same endpoint is matched twice. Choose a different one.';return}}
+  }
+  o.step=k;S.ran=k===3&&o.checked?6:0;if(k===3&&!o.checked)o.res=[]},
+ add:()=>own().services.push(svc(UK,'Kenya',MM,RAIL[MM][0],.8,.3,SPEED[0],5000)),rm:i=>own().services.splice(i,1),
+ cover:i=>{const g=S.gaps[i],m=RAIL[g.method]?g.method:MM;own().services.push(svc(g.from,g.to,m,RAIL[m][0],.8,.3,SPEED[0],5000));S.gaps.splice(i,1)},
+ read:()=>{S.err=readDocs();if(S.err)own().ops=null},sample:()=>{own().docs=DOCS},reread:()=>{own().ops=null;own().checked=false},
+ check:()=>{const o=own(),s=o.services[0],b=sandbox(s);o.res=[];runTests(6,i=>o.res.push(CHK[i](o,s,b)),()=>{o.checked=!o.res.some(Boolean);say(o.checked?'All checks passed':'Some checks failed')})},
+ newco:()=>{const id='own'+Date.now();S.owns.push(blank(id));S.as=id;go('p','listing')},
+ approveList:()=>{own().listed=true},edit:()=>{own().listed=false;own().checked=false;own().step=1},
+ see:()=>{const s=prov(S.as).services[0];S.f={from:s.from,to:s.to,method:s.method,rail:'',sort:'cost'};go('b','find')}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const [a,...x]=t.dataset.a.split(':');S.err='';A[a](...x);draw()});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.value;if(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='file')return;
+ if(d.i)C()[d.i]=v;if(d.n)S.conns[d.n].draft=v;if(d.z)S.biz[d.z]=v;if(d.o)own()[d.o]=v;if(d.s){const [i,k]=d.s.split(':');own().services[i][k]=v}save()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value;if(t.type==='file'){const n=t.files[0]?.name;if(!n)return;S.err='';if(d.x)give(+d.x,n);else if(t.id==='newer')A.newer(n);else S.biz.docs[d.f]=n;draw();return}
+ if(t.tagName!=='SELECT'&&t.type!=='checkbox')return;
+ if(d.z)S.biz[d.z]=v;if(d.k2)C()[d.k2]=v;
+ if(d.c){S.f[d.c]=v;if(d.c==='method')S.f.rail=''}
+ if(d.d)C().docs[d.d]=t.checked;
+ if(d.k)C()[d.k]=+v;if(d.dl)S.conns[d.dl].days=+v;
+ if(d.o)own()[d.o]=v;
+ if(d.s){const [i,k]=d.s.split(':'),s=own().services[i];s[k]=v;if(k==='method')s.rail=RAIL[v][0]}
+ if(d.m){own().map[d.m]=v;own().checked=false}
+ if(d.st)own().st[d.st]=v;
+ if('need' in d)S.need=v;
+ if('as' in d){S.as=v;go('p',S.view)}
+ S.err='';draw()});
+$('roleB').onclick=()=>{if(S.role!=='b'){go('b',S.conn!==null?'conn':'find');draw()}};
+$('roleP').onclick=()=>{if(S.role!=='p'){go('p',S.conns.some(c=>c.pid===S.as&&c.stage===1)?'reqs':'listing');draw()}};
+let sure=0;
+$('resetBtn').onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('resetBtn').textContent='Start over'},4000);$('resetBtn').textContent='Clear everything?';return}
+ clearTimeout(sure);sure=0;$('resetBtn').textContent='Start over';stop();S=fresh();draw()};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.v===2){S=d;S.biz.extra??=[];S.conns.forEach(c=>{c.more??=[];c.more.forEach(m=>m.due??=Date.now()+7*DAY)});if(S.run>=0){S.run=-1;S.ran=0}}draw()}catch(e){S=fresh();draw()}
+}
+</script>
+</body>
+</html>
